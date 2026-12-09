@@ -2,57 +2,38 @@ name: ShopSmart Playwright Automation
 
 on:
   push:
-    branches: [main, master]
-
+    branches: [main]
   pull_request:
-    branches: [main, master]
-
-  workflow_dispatch:
+    branches: [main]
+  schedule:
+    - cron: '30 2 * * *'   # nightly at 02:30 UTC (08:00 IST)
+  workflow_dispatch:        # adds a "Run workflow" button
 
 jobs:
-  playwright-tests:
-    name: Run Playwright Tests
-
+  e2e:
+    timeout-minutes: 45
     runs-on: ubuntu-latest
-
-    timeout-minutes: 30
-
-    env:
-      SHOPSMART_NAME: ${{ secrets.SHOPSMART_NAME }}
-      SHOPSMART_EMAIL: ${{ secrets.SHOPSMART_EMAIL }}
-      SHOPSMART_PASSWORD: ${{ secrets.SHOPSMART_PASSWORD }}
-
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
+      - uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: lts/*
           cache: npm
 
       - name: Install dependencies
         run: npm ci
 
-      - name: Install Playwright Chromium
+      - name: Install Playwright browser
         run: npx playwright install --with-deps chromium
 
       - name: Run Playwright tests
         run: npx playwright test
 
       - name: Upload HTML report
-        if: always()
         uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
         with:
-          name: shopsmart-playwright-report
+          name: playwright-report
           path: playwright-report/
-          retention-days: 14
-
-      - name: Upload test results
-        if: failure()
-        uses: actions/upload-artifact@v4
-        with:
-          name: shopsmart-test-results
-          path: test-results/
-          retention-days: 14
+          retention-days: 30

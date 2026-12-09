@@ -5,8 +5,8 @@
   "main": "index.js",
   "scripts": {
   "test": "playwright test",
-  "test:demo": "cross-env DEMO=1 playwright test --headed",
-  "list": "playwright test --list",
+  "test:demo": "playwright test --headed",
+  "list": "playwright test --ui",
   "report": "playwright show-report"
   },
   "keywords": [],
